@@ -1,64 +1,70 @@
 # Star Wars Intro Generator
 
-A Claude Code skill that transforms repository histories into cinematic Star Wars-style opening crawls.
+Turn the history of a code repository into a Star Wars style opening crawl: yellow text scrolling away into space, with music, in under three minutes.
 
-## What it does
+It is a [Claude Code](https://claude.com/claude-code) skill. You run one command inside a repository, Claude reads the project and its git history, and you get a single HTML file you can open in any browser, share, or play on a big screen at the next team demo.
 
-Generates `star-wars-intro.html` with:
-- Epic opening crawl based on **real git history**
-- Starfield background with CSS 3D transforms
-- Synchronized music (up to 3 minutes)
-- 250-word maximum for optimal pacing
+![The crawl opening with the title and introduction](docs/screenshots/crawl-25.png)
 
-## Usage
+## What you get
 
-In any git repository with Claude Code:
+- A general introduction to the project (what it is, why it exists), followed by paragraphs that mark **real events** from the git history, such as the first commit, a big rewrite, a release, or a burst of activity.
+- The classic scrolling-into-the-distance effect, with a starfield background.
+- Music, with a dropdown in the page to switch between the bundled soundtracks.
+- Controls to pause, replay and start or stop the music.
+- One self-contained `.html` file. The music is embedded, so it works offline.
 
-```
-/star-wars-intro
-```
+![Later in the crawl, marking events from the history](docs/screenshots/crawl-75.png)
 
-The skill will:
-1. Analyze your git history for turning points
-2. Craft an epic narrative in the style of Star Wars
-3. Generate a self-contained HTML page with music
+## How to use it
 
-## Example
+You need Claude Code and a git repository with some history.
 
-See `examples/meta-example.json` and `examples/meta-example.html` for a meta example - the opening crawl about this repository itself! The HTML includes both bundled soundtracks with an in-page selector demonstrating the multi-audio feature.
+1. Make the skill available. Either start Claude Code inside this project, or install it for every repo:
+   ```bash
+   ln -s "$(pwd)/.claude/skills/star-wars-intro" ~/.claude/skills/star-wars-intro
+   ```
+   Restart Claude Code afterwards, because skills are loaded when a session starts.
+2. Open Claude Code in the repository you want a crawl for and run:
+   ```
+   /star-wars-intro
+   ```
+3. Claude writes `star-wars-intro.html` in that repo and tells you which events it picked, with their commit hashes, so you can check them. Open it in a browser and press **Start music**.
+
+You can ask for a different output path or tone in the same message, for example "make it funnier" or "focus on the last six months".
 
 ## How it works
 
-- `SKILL.md` - Instructions for Claude on how to analyze repos and write crawls
-- `render.mjs` - Validator and HTML generator (enforces word limits and timing)
-- `template.html` - The cinematic HTML/CSS template with starfield and scrolling text
-- `assets/` - Audio files for the opening crawl (MP3, OGG, M4A, WAV, AAC supported)
+There is no server and no API key. Claude Code itself is the agent, following the instructions in the skill:
 
-## Audio
+1. **Understand the project.** It reads the README and package manifest, and checks commit counts, contributors and tags.
+2. **Find the turning points.** It uses ordinary `git` commands (log filters, `git show`, activity per month, most-changed files) to pick 3 to 5 real events, and verifies each one. Nothing is invented.
+3. **Write the crawl.** An introduction first, then one paragraph per event in chronological order, in the voice of the films. Real project and component names stay recognisable and are shown in bold.
+4. **Render it.** A small script checks the result and builds the page.
 
-The skill comes with **two bundled soundtracks**:
-- `Starfall_Fanfare.mp3` (2.2 MB) - Epic orchestral fanfare
-- `song.ogg` (1.5 MB) - Classic Star Wars theme
+![Another moment from the crawl](docs/screenshots/crawl-50.png)
 
-When you run `/star-wars-intro`, it uses these bundled files automatically.
+### The three-minute limit
 
-### Adding your own music
+The crawl is capped at **250 words**. The script refuses anything longer, so Claude has to shorten it and try again. The scroll time is calculated from the word count (30 seconds plus 0.6 seconds per word, never more than 180 seconds), and the music is cut off at the same moment.
 
-To use custom audio, create an `assets/` directory in your repo root:
+## What is in this repo
 
-```bash
-# Add your audio file
-mkdir -p assets
-cp /path/to/your-music.mp3 assets/
+| Path | What it is |
+| --- | --- |
+| `.claude/skills/star-wars-intro/SKILL.md` | The instructions Claude follows |
+| `.claude/skills/star-wars-intro/render.mjs` | Checks the word limit and builds the HTML. Needs only Node.js |
+| `.claude/skills/star-wars-intro/template.html` | The page: starfield, 3D crawl, controls, audio player |
+| `.claude/skills/star-wars-intro/assets/` | The bundled soundtracks |
+| `examples/` | A crawl about this repository itself (`meta-example.html` and its JSON) |
+| `docs/screenshots/` | The images in this README |
 
-# The skill will now use YOUR audio instead of bundled files
-```
+## Music
 
-**Priority:** User's `assets/` folder → Bundled skill audio → No audio
+Two soundtracks are bundled (`Starfall_Fanfare.mp3` and `song.ogg`). To use your own, put audio files in an `assets/` folder in the repository you are generating for. Those are used first, then the bundled ones. MP3, OGG, M4A, WAV and AAC work. Each embedded file adds its size to the HTML (about 2 to 3 MB per track).
 
-**Single audio file:** Embeds one soundtrack (~3 MB per file)  
-**Multiple files with "all":** Embeds all soundtracks with a dropdown selector in the page (file size = sum of all audio files)
+Only use music you have the right to use.
 
-The audio is embedded as base64 in the HTML for a completely self-contained file that works offline.
+## Try the example
 
-Every repository has a story. Now every story has an opening crawl.
+Open `examples/meta-example.html` in a browser to see a finished crawl.
