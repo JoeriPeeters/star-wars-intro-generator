@@ -5,10 +5,10 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, basename } from "node:path";
 
-const MAX_SECONDS = 180;
+const MAX_SECONDS = 300;
 const LEAD_SECONDS = 30; // time for the text to enter and leave the screen
 const SECONDS_PER_WORD = 0.6;
-const MAX_WORDS = Math.floor((MAX_SECONDS - LEAD_SECONDS) / SECONDS_PER_WORD); // 250
+const MAX_WORDS = Math.floor((MAX_SECONDS - LEAD_SECONDS) / SECONDS_PER_WORD); // 450
 
 const [inFile, outFile, audioFile] = process.argv.slice(2);
 if (!inFile || !outFile) {

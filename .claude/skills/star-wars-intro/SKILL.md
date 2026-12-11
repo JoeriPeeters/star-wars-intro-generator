@@ -37,7 +37,7 @@ Verify each event with `git show` before using it. Keep exploration proportionat
 - Next paragraphs: one historical event each, in chronological order, ending with where the story stands now.
 - Voice: epic, slightly tongue-in-cheek, present tense, like the original films. Translate jargon into the saga (modules are worlds, bugs are skirmishes, a refactor is an uprising) but keep real project, package and component names recognisable and wrap them in `**double asterisks**`.
 - Episode-style title ("The Foundation Awakens"), a short eyebrow line ("A story from the <project> codebase"), and a one-line teaser as closing ("The journey has only just begun.").
-- **Hard limit: 250 words in total** (eyebrow + title + paragraphs + closing). That is what keeps the crawl and music within 3 minutes. Aim for 150-220.
+- **Hard limit: 450 words in total** (eyebrow + title + paragraphs + closing). That is what keeps the crawl and music within 5 minutes. Aim for 300-400.
 
 ## 4. Render
 
@@ -67,7 +67,7 @@ The optional `audio-file` argument specifies which audio file from `assets/` to 
 - Use `all` to embed ALL audio files with an in-page selector dropdown
 - If none exist, the HTML is generated without audio
 
-If it prints `TOO LONG` or `INVALID`, fix the JSON and run it again. The script sets the animation length from the word count (30s + 0.6s per word, capped at 180s) and fades out the audio at the same moment.
+If it prints `TOO LONG` or `INVALID`, fix the JSON and run it again. The script sets the animation length from the word count (30s + 0.6s per word, capped at 300s) and fades out the audio at the same moment.
 
 ## 5. Report
 
