@@ -32,5 +32,20 @@ See `examples/meta-example.json` and `examples/meta-example.html` for a meta exa
 - `SKILL.md` - Instructions for Claude on how to analyze repos and write crawls
 - `render.mjs` - Validator and HTML generator (enforces word limits and timing)
 - `template.html` - The cinematic HTML/CSS template with starfield and scrolling text
+- `assets/` - Audio files for the opening crawl (MP3, OGG, M4A, WAV, AAC supported)
+
+## Adding your own music
+
+Place audio files in the `assets/` directory:
+
+```bash
+# Add your audio file
+cp /path/to/your-music.mp3 assets/
+
+# Generate with specific audio
+node .claude/skills/star-wars-intro/render.mjs crawl.json output.html your-music.mp3
+```
+
+If multiple audio files exist, the script will list them and ask you to choose. The audio is embedded as base64 in the HTML for a completely self-contained file.
 
 Every repository has a story. Now every story has an opening crawl.

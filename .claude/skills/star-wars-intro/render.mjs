@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-// usage: node render.mjs <crawl.json> <out.html>
+// usage: node render.mjs <crawl.json> <out.html> [audio-file]
 // Validates the crawl against the 3-minute budget and renders the HTML page.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, basename } from "node:path";
 
 const MAX_SECONDS = 180;
 const LEAD_SECONDS = 30; // time for the text to enter and leave the screen
 const SECONDS_PER_WORD = 0.6;
 const MAX_WORDS = Math.floor((MAX_SECONDS - LEAD_SECONDS) / SECONDS_PER_WORD); // 250
 
-const [inFile, outFile] = process.argv.slice(2);
+const [inFile, outFile, audioFile] = process.argv.slice(2);
 if (!inFile || !outFile) {
-  console.error("usage: node render.mjs <crawl.json> <out.html>");
+  console.error("usage: node render.mjs <crawl.json> <out.html> [audio-file]");
+  console.error("  audio-file: optional path to audio file, or filename from assets/");
+  console.error("              if omitted, will list available audio files");
   process.exit(2);
 }
 
@@ -38,17 +40,60 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">
 // Escape first, then turn **name** into <strong>, so text can never inject markup.
 const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
-// Embed the audio file as base64
+// Find and embed the audio file as base64
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, "../../..");
-const audioPath = join(repoRoot, "assets/Starfall_Fanfare.mp3");
+const assetsDir = join(repoRoot, "assets");
+
+// Get list of audio files in assets/
+const audioExtensions = [".mp3", ".ogg", ".m4a", ".wav", ".aac"];
+let availableAudio = [];
+if (existsSync(assetsDir)) {
+  availableAudio = readdirSync(assetsDir)
+    .filter(f => audioExtensions.some(ext => f.toLowerCase().endsWith(ext)))
+    .sort();
+}
+
+let audioPath = null;
+if (audioFile) {
+  // User specified an audio file - could be full path or just filename
+  if (existsSync(audioFile)) {
+    audioPath = audioFile;
+  } else {
+    audioPath = join(assetsDir, audioFile);
+    if (!existsSync(audioPath)) {
+      console.error(`Error: Audio file not found: ${audioFile}`);
+      console.error(`Available audio files in assets/:`);
+      availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
+      process.exit(1);
+    }
+  }
+} else if (availableAudio.length === 0) {
+  console.warn("Warning: No audio files found in assets/. Music will be disabled.");
+} else if (availableAudio.length === 1) {
+  audioPath = join(assetsDir, availableAudio[0]);
+  console.log(`Using audio: ${availableAudio[0]}`);
+} else {
+  console.error("Multiple audio files found. Please specify which one to use:");
+  availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
+  console.error("\nUsage: node render.mjs <crawl.json> <out.html> <audio-filename>");
+  console.error(`Example: node render.mjs ${inFile} ${outFile} ${availableAudio[0]}`);
+  process.exit(1);
+}
+
 let audioDataUri = "";
-try {
-  const audioBuffer = readFileSync(audioPath);
-  const base64Audio = audioBuffer.toString("base64");
-  audioDataUri = `data:audio/mpeg;base64,${base64Audio}`;
-} catch (err) {
-  console.warn(`Warning: Could not embed audio file (${err.message}). Music will be disabled.`);
+if (audioPath) {
+  try {
+    const audioBuffer = readFileSync(audioPath);
+    const base64Audio = audioBuffer.toString("base64");
+    const ext = audioPath.toLowerCase().split(".").pop();
+    const mimeTypes = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", wav: "audio/wav", aac: "audio/aac" };
+    const mimeType = mimeTypes[ext] || "audio/mpeg";
+    audioDataUri = `data:${mimeType};base64,${base64Audio}`;
+    console.log(`Embedded audio: ${basename(audioPath)} (${(audioBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
+  } catch (err) {
+    console.warn(`Warning: Could not embed audio file (${err.message}). Music will be disabled.`);
+  }
 }
 
 const fill = {
