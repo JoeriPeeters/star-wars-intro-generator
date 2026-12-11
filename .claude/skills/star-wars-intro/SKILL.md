@@ -53,6 +53,7 @@ node <skill-base-dir>/render.mjs /tmp/crawl.json star-wars-intro.html [audio-fil
 The optional `audio-file` argument specifies which audio file from `assets/` to embed:
 - If only one audio file exists in `assets/`, it's used automatically
 - If multiple exist, you must specify which one (just the filename, e.g., `Starfall_Fanfare.mp3`)
+- Use `all` to embed ALL audio files with an in-page selector dropdown
 - If none exist, the HTML is generated without audio
 
 If it prints `TOO LONG` or `INVALID`, fix the JSON and run it again. The script sets the animation length from the word count (30s + 0.6s per word, capped at 180s) and fades out the audio at the same moment.

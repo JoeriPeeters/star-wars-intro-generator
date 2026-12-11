@@ -44,8 +44,14 @@ cp /path/to/your-music.mp3 assets/
 
 # Generate with specific audio
 node .claude/skills/star-wars-intro/render.mjs crawl.json output.html your-music.mp3
+
+# Or embed ALL audio files with an in-page selector
+node .claude/skills/star-wars-intro/render.mjs crawl.json output.html all
 ```
 
-If multiple audio files exist, the script will list them and ask you to choose. The audio is embedded as base64 in the HTML for a completely self-contained file.
+**Single audio file:** Embeds one soundtrack (~3 MB per file)  
+**Multiple files with "all":** Embeds all soundtracks with a dropdown selector in the page (file size = sum of all audio files)
+
+The audio is embedded as base64 in the HTML for a completely self-contained file that works offline.
 
 Every repository has a story. Now every story has an opening crawl.

@@ -45,6 +45,7 @@
       background: #091829e8; color: #f0f7ff; font: inherit; cursor: pointer;
     }
     button:hover, button:focus-visible { background: #1b3853; outline: 2px solid #ffe28a; outline-offset: 2px; }
+    select:hover, select:focus-visible { background: #1b3853; outline: 2px solid #ffe28a; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       body:not(.motion-enabled) { overflow: auto; }
       body:not(.motion-enabled) .stage { height: auto; min-height: 100vh; overflow: visible; perspective: none; mask-image: none; padding: 3rem 0 6rem; }
@@ -70,9 +71,12 @@
     </article>
     </div>
   </main>
-  <audio id="audio" src="{{AUDIO_SRC}}" preload="auto"></audio>
+  <audio id="audio" preload="auto"></audio>
   <div class="controls" aria-label="Animation controls">
     <button id="enable-motion" type="button" aria-pressed="false">Play animation</button>
+    <select id="audio-select" style="display: none; padding: 0.65rem 0.85rem; border: 1px solid #7998ab; border-radius: 0.4rem; background: #091829e8; color: #f0f7ff; font: inherit; cursor: pointer;">
+      <option value="">Select soundtrack...</option>
+    </select>
     <button id="music" type="button" aria-pressed="false">Start music</button>
     <button id="pause" type="button" aria-pressed="false">Pause</button>
     <button id="replay" type="button">Replay</button>
@@ -80,15 +84,46 @@
   <p id="audio-status" role="status" style="position: fixed; left: 1rem; bottom: 1rem; color: white;"></p>
   <script>
     const DURATION = {{DURATION}}; // seconds; generated crawl is capped at 180
+    const AUDIO_TRACKS = {{AUDIO_TRACKS}};
+
     const crawl = document.querySelector('#crawl');
     const pause = document.querySelector('#pause');
     const motion = document.querySelector('#enable-motion');
     const music = document.querySelector('#music');
     const audioStatus = document.querySelector('#audio-status');
     const audioElement = document.querySelector('#audio');
+    const audioSelect = document.querySelector('#audio-select');
 
     let isPlaying = false;
     let fadeOutTimer = null;
+    let currentTrackIndex = 0;
+
+    // Initialize audio tracks
+    if (AUDIO_TRACKS.length > 1) {
+      // Show selector for multiple tracks
+      audioSelect.style.display = 'inline-block';
+      AUDIO_TRACKS.forEach((track, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = track.name;
+        audioSelect.appendChild(option);
+      });
+      audioSelect.value = "0";
+      currentTrackIndex = 0;
+      audioElement.src = AUDIO_TRACKS[0].dataUri;
+
+      audioSelect.addEventListener('change', () => {
+        const wasPlaying = isPlaying;
+        if (isPlaying) stopMusic();
+        currentTrackIndex = parseInt(audioSelect.value);
+        audioElement.src = AUDIO_TRACKS[currentTrackIndex].dataUri;
+        if (wasPlaying) setTimeout(() => startMusic(), 100);
+      });
+    } else if (AUDIO_TRACKS.length === 1) {
+      // Single track, load it directly
+      audioElement.src = AUDIO_TRACKS[0].dataUri;
+      currentTrackIndex = 0;
+    }
 
     motion.addEventListener('click', () => {
       const enabled = document.body.classList.toggle('motion-enabled');
@@ -109,7 +144,7 @@
     }
 
     function startMusic() {
-      if (!audioElement.src) {
+      if (!audioElement.src || AUDIO_TRACKS.length === 0) {
         audioStatus.textContent = 'No audio file available.';
         return;
       }

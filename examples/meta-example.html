@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Crawl Awakens</title>
+  <title>Rise of the Audio Empire</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #030712; }
     * { box-sizing: border-box; }
@@ -27,7 +27,7 @@
       position: absolute; top: 80%; left: 50%; width: min(85%, 900px);
       color: #ffe28a; font-size: clamp(1.35rem, 3.2vw, 2.4rem); font-weight: 650;
       line-height: 1.55; letter-spacing: 0.045em; overflow-wrap: anywhere;
-      animation: journey 161s linear both;
+      animation: journey 172s linear both;
     }
     .crawl.paused { animation-play-state: paused; }
     .motion-note, #enable-motion { display: none; }
@@ -57,22 +57,24 @@
   </style>
 </head>
 <body>
-  <main class="stage" aria-label="The Crawl Awakens">
+  <main class="stage" aria-label="Rise of the Audio Empire">
     <p class="motion-note">Animation is off because your device requests reduced motion. Select Play animation to enable it here.</p>
     <div class="crawl-plane">
     <article class="crawl" id="crawl">
       <p class="eyebrow">A story from the Star Wars Intro Generator</p>
-      <h1>The Crawl Awakens</h1>
+      <h1>Rise of the Audio Empire</h1>
 
-      <p>In a galaxy of endless repositories, where code histories stretch across time like star systems in the void, there existed no way to honor the epic journeys of software. Developers toiled in silence, their victories and pivotal moments lost to git log scrollback. The need for a cinematic chronicle was clear.</p>
+      <p>In a galaxy of endless repositories, where histories scroll through terminal windows, one <strong>Claude Code skill</strong> emerged to transform mundane git logs into cinematic legend. The <strong>Star Wars Intro Generator</strong> honors every codebase&#39;s journey with the epic fanfare it deserves.</p>
 
-      <p>On this day, December 11th, 2026, the <strong>Star Wars Intro Generator</strong> materializes from the void. A <strong>Claude Code skill</strong> emerges, forged with ancient technologies: a 177-line <strong>template.html</strong> bearing starfield backgrounds and CSS perspective transforms, a 48-line <strong>render.mjs</strong> guardian that enforces the sacred 3-minute limit, and <strong>SKILL.md</strong> containing the wisdom to transform repository histories into opening crawls.</p>
+      <p>December 11th, 2026, 10:42 AM. The foundation materializes in commit <strong>179d03a</strong>. Three sacred artifacts arrive: <strong>SKILL.md</strong> bearing epic storytelling instructions, <strong>render.mjs</strong> enforcing the 250-word limit, and <strong>template.html</strong> with starfield background and CSS perspective transforms. Web Audio API synthesizers hum with generated tones.</p>
 
-      <p>The generator speaks in the voice of the saga itself—epic, present tense, slightly tongue-in-cheek. It seeks turning points across git timelines: first commits, pivotal features, migrations, releases, bursts of activity. Each event verified, never fabricated. Real names, real dates, real heroism.</p>
+      <p>By 11:05 AM, the revolution arrives in <strong>4905a42</strong>. The synthesized music falls silent as <strong>Starfall_Fanfare.mp3</strong> rises—2.2 megabytes of orchestral glory embedded as base64. The HTML5 audio element replaces oscillators. Files swell to 3 MB, but authenticity demands it. The crawl now sounds as epic as it looks.</p>
 
-      <p>With a 250-word budget and John Williams&#39; music synchronized to scroll duration, the <strong>Star Wars Intro Generator</strong> stands ready to honor any codebase&#39;s journey. The rebels who refactor, the heroes who fix critical bugs at midnight, the architects who migrate entire systems—all will have their opening crawl.</p>
+      <p>At 11:08 AM, commit <strong>94bfcaf</strong> brings choice. The <strong>audio selector</strong> emerges, scanning <strong>assets/</strong> for MP3, OGG, M4A, WAV, and AAC files. Multiple soundtracks now stand ready. <strong>song.ogg</strong> joins the library. Users can drop their own music and choose their soundtrack for every crawl.</p>
 
-      <p class="closing">Every repository has a story. Now every story has an opening crawl.</p>
+      <p>Four commits in a single morning. From silence to synthesizer to symphony to choice. The generator stands complete, ready to honor any repository&#39;s heroes with starfields, scrolling text, and customizable music that fades exactly when the last word ascends into the void.</p>
+
+      <p class="closing">Every repository has a story. Every story deserves its fanfare.</p>
     </article>
     </div>
   </main>
@@ -85,7 +87,7 @@
   </div>
   <p id="audio-status" role="status" style="position: fixed; left: 1rem; bottom: 1rem; color: white;"></p>
   <script>
-    const DURATION = 161; // seconds; generated crawl is capped at 180
+    const DURATION = 172; // seconds; generated crawl is capped at 180
     const crawl = document.querySelector('#crawl');
     const pause = document.querySelector('#pause');
     const motion = document.querySelector('#enable-motion');

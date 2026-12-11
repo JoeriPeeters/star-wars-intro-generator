@@ -54,45 +54,77 @@ if (existsSync(assetsDir)) {
     .sort();
 }
 
-let audioPath = null;
-if (audioFile) {
-  // User specified an audio file - could be full path or just filename
-  if (existsSync(audioFile)) {
-    audioPath = audioFile;
-  } else {
-    audioPath = join(assetsDir, audioFile);
-    if (!existsSync(audioPath)) {
-      console.error(`Error: Audio file not found: ${audioFile}`);
-      console.error(`Available audio files in assets/:`);
-      availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
-      process.exit(1);
+// If audioFile === "all", embed all available audio files
+const embedAllAudio = audioFile === "all";
+let audioTracks = [];
+
+if (embedAllAudio && availableAudio.length > 0) {
+  console.log(`Embedding all ${availableAudio.length} audio files...`);
+  for (const filename of availableAudio) {
+    const audioPath = join(assetsDir, filename);
+    try {
+      const audioBuffer = readFileSync(audioPath);
+      const base64Audio = audioBuffer.toString("base64");
+      const ext = filename.toLowerCase().split(".").pop();
+      const mimeTypes = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", wav: "audio/wav", aac: "audio/aac" };
+      const mimeType = mimeTypes[ext] || "audio/mpeg";
+      audioTracks.push({
+        name: filename.replace(/\.[^.]+$/, ''), // Remove extension for display
+        filename: filename,
+        dataUri: `data:${mimeType};base64,${base64Audio}`
+      });
+      console.log(`  ✓ ${filename} (${(audioBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
+    } catch (err) {
+      console.warn(`  ✗ ${filename}: ${err.message}`);
     }
   }
-} else if (availableAudio.length === 0) {
-  console.warn("Warning: No audio files found in assets/. Music will be disabled.");
-} else if (availableAudio.length === 1) {
-  audioPath = join(assetsDir, availableAudio[0]);
-  console.log(`Using audio: ${availableAudio[0]}`);
 } else {
-  console.error("Multiple audio files found. Please specify which one to use:");
-  availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
-  console.error("\nUsage: node render.mjs <crawl.json> <out.html> <audio-filename>");
-  console.error(`Example: node render.mjs ${inFile} ${outFile} ${availableAudio[0]}`);
-  process.exit(1);
-}
+  // Original single-file logic
+  let audioPath = null;
+  if (audioFile && audioFile !== "all") {
+    // User specified an audio file - could be full path or just filename
+    if (existsSync(audioFile)) {
+      audioPath = audioFile;
+    } else {
+      audioPath = join(assetsDir, audioFile);
+      if (!existsSync(audioPath)) {
+        console.error(`Error: Audio file not found: ${audioFile}`);
+        console.error(`Available audio files in assets/:`);
+        availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
+        console.error(`\nOr use "all" to embed all audio files with a selector.`);
+        process.exit(1);
+      }
+    }
+  } else if (availableAudio.length === 0) {
+    console.warn("Warning: No audio files found in assets/. Music will be disabled.");
+  } else if (availableAudio.length === 1) {
+    audioPath = join(assetsDir, availableAudio[0]);
+    console.log(`Using audio: ${availableAudio[0]}`);
+  } else {
+    console.error("Multiple audio files found. Please specify which one to use:");
+    availableAudio.forEach((f, i) => console.error(`  ${i + 1}. ${f}`));
+    console.error(`\nUsage: node render.mjs <crawl.json> <out.html> <audio-filename>`);
+    console.error(`Example: node render.mjs ${inFile} ${outFile} ${availableAudio[0]}`);
+    console.error(`Or use: node render.mjs ${inFile} ${outFile} all`);
+    process.exit(1);
+  }
 
-let audioDataUri = "";
-if (audioPath) {
-  try {
-    const audioBuffer = readFileSync(audioPath);
-    const base64Audio = audioBuffer.toString("base64");
-    const ext = audioPath.toLowerCase().split(".").pop();
-    const mimeTypes = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", wav: "audio/wav", aac: "audio/aac" };
-    const mimeType = mimeTypes[ext] || "audio/mpeg";
-    audioDataUri = `data:${mimeType};base64,${base64Audio}`;
-    console.log(`Embedded audio: ${basename(audioPath)} (${(audioBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
-  } catch (err) {
-    console.warn(`Warning: Could not embed audio file (${err.message}). Music will be disabled.`);
+  if (audioPath) {
+    try {
+      const audioBuffer = readFileSync(audioPath);
+      const base64Audio = audioBuffer.toString("base64");
+      const ext = audioPath.toLowerCase().split(".").pop();
+      const mimeTypes = { mp3: "audio/mpeg", ogg: "audio/ogg", m4a: "audio/mp4", wav: "audio/wav", aac: "audio/aac" };
+      const mimeType = mimeTypes[ext] || "audio/mpeg";
+      audioTracks.push({
+        name: basename(audioPath).replace(/\.[^.]+$/, ''),
+        filename: basename(audioPath),
+        dataUri: `data:${mimeType};base64,${base64Audio}`
+      });
+      console.log(`Embedded audio: ${basename(audioPath)} (${(audioBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
+    } catch (err) {
+      console.warn(`Warning: Could not embed audio file (${err.message}). Music will be disabled.`);
+    }
   }
 }
 
@@ -102,7 +134,7 @@ const fill = {
   PARAGRAPHS: crawl.paragraphs.map((p) => `      <p>${inline(p.text)}</p>`).join("\n\n"),
   CLOSING: inline(crawl.closing),
   DURATION: String(duration),
-  AUDIO_SRC: audioDataUri,
+  AUDIO_TRACKS: JSON.stringify(audioTracks),
 };
 const template = readFileSync(new URL("./template.html", import.meta.url), "utf8");
 writeFileSync(outFile, template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
