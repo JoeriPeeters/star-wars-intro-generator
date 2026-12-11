@@ -1,6 +1,15 @@
 # Star Wars Intro Generator
 
-Turn the history of a code repository into a Star Wars style opening crawl: yellow text scrolling away into space, with music, in under three minutes.
+**Because your git history deserves better than `git log --oneline`.**
+
+Turn the history of any code repository into a Star Wars style opening crawl: yellow text scrolling away into space, with epic music, in under three minutes. 
+
+Perfect for:
+- 🎬 Team demos and presentations ("How did we get here?")
+- 🎉 Project retrospectives that people actually enjoy
+- 📽️ Onboarding new team members with style
+- 🏆 Celebrating milestones and releases
+- 😄 Making sprint reviews less dull
 
 It is a [Claude Code](https://claude.com/claude-code) skill. You run one command inside a repository, Claude reads the project and its git history, and you get a single HTML file you can open in any browser, share, or play on a big screen at the next team demo.
 
