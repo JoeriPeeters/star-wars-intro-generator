@@ -42,6 +42,8 @@ There is no server and no API key. Claude Code itself is the agent, following th
 3. **Write the crawl.** An introduction first, then one paragraph per event in chronological order, in the voice of the films. Real project and component names stay recognisable and are shown in bold.
 4. **Render it.** A small script checks the result and builds the page.
 
+**The skill is read-only.** It never commits, stages files, or modifies your git repository. The only file it creates is `star-wars-intro.html`.
+
 ![Another moment from the crawl](docs/screenshots/crawl-50.png)
 
 ### The three-minute limit

@@ -7,6 +7,17 @@ description: Generate a Star Wars style opening crawl (HTML, with music, max 3 m
 
 Produce `star-wars-intro.html` in the repo root (or the path the user names): an opening crawl about this repository. Everything in it must be traceable to the repo. Never invent events, names, dates or numbers.
 
+## ⚠️ CRITICAL: Read-Only Operations
+
+**NEVER modify the git repository in any way:**
+- ❌ NO `git commit`, `git add`, `git stash`, `git checkout`, `git reset`, `git branch`, `git merge`, `git rebase`
+- ❌ NO modifications to any files except the output HTML file
+- ❌ NO creating/modifying `.gitignore`, README, or any project files
+- ✅ ONLY use read-only git commands: `git log`, `git show`, `git rev-list`, `git shortlog`, `git diff` (without staging), `git tag`, `git rev-parse`
+- ✅ ONLY write the output HTML file (default: `star-wars-intro.html`)
+
+This skill is a **observer**, not a participant. It reads history to tell the story, never writes history.
+
 ## 1. Understand the project
 
 - Read the README, the package manifest (package.json, pom.xml, pyproject.toml, ...) and any top-level docs. What is it, who is it for, why does it exist?
@@ -60,4 +71,6 @@ If it prints `TOO LONG` or `INVALID`, fix the JSON and run it again. The script 
 
 ## 5. Report
 
-Tell the user the output path, the word count and duration the script printed, and list the events you chose with their commit hashes so they can check them. Offer to open the file (`open star-wars-intro.html`). Do not modify anything else in the repo.
+Tell the user the output path, the word count and duration the script printed, and list the events you chose with their commit hashes so they can check them. Offer to open the file (`open star-wars-intro.html`).
+
+**IMPORTANT:** The only file you create or modify is the output HTML. Do not touch git state, do not commit, do not modify any project files. This skill is read-only except for writing the crawl output.
