@@ -20,8 +20,14 @@ It is a [Claude Code](https://claude.com/claude-code) skill. You run one command
 
 You need Claude Code and a git repository with some history.
 
-1. Make the skill available. Either start Claude Code inside this project, or install it for every repo:
+1. **Install the skill globally** (run once, use everywhere):
    ```bash
+   # Clone this repo
+   git clone https://github.com/JoeriPeeters/star-wars-intro-generator.git
+   cd star-wars-intro-generator
+   
+   # Create global symlink
+   mkdir -p ~/.claude/skills
    ln -s "$(pwd)/.claude/skills/star-wars-intro" ~/.claude/skills/star-wars-intro
    ```
    Restart Claude Code afterwards, because skills are loaded when a session starts.
