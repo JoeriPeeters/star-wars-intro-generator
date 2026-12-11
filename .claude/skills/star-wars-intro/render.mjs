@@ -43,15 +43,33 @@ const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 // Find and embed the audio file as base64
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, "../../..");
-const assetsDir = join(repoRoot, "assets");
+const skillAssetsDir = join(scriptDir, "assets"); // Bundled with skill
+const repoAssetsDir = join(repoRoot, "assets");   // User's custom audio
 
-// Get list of audio files in assets/
+// Get list of audio files - check user's assets first, then bundled
 const audioExtensions = [".mp3", ".ogg", ".m4a", ".wav", ".aac"];
 let availableAudio = [];
-if (existsSync(assetsDir)) {
-  availableAudio = readdirSync(assetsDir)
+let assetsDir = repoAssetsDir;
+
+if (existsSync(repoAssetsDir)) {
+  // User has custom audio files in their repo
+  availableAudio = readdirSync(repoAssetsDir)
     .filter(f => audioExtensions.some(ext => f.toLowerCase().endsWith(ext)))
     .sort();
+  if (availableAudio.length > 0) {
+    console.log(`Using custom audio from ${repoAssetsDir}`);
+  }
+}
+
+if (availableAudio.length === 0 && existsSync(skillAssetsDir)) {
+  // Fall back to bundled audio files
+  assetsDir = skillAssetsDir;
+  availableAudio = readdirSync(skillAssetsDir)
+    .filter(f => audioExtensions.some(ext => f.toLowerCase().endsWith(ext)))
+    .sort();
+  if (availableAudio.length > 0) {
+    console.log(`Using bundled audio from skill`);
+  }
 }
 
 // If audioFile === "all", embed all available audio files

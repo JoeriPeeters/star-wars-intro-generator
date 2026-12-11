@@ -34,20 +34,27 @@ See `examples/meta-example.json` and `examples/meta-example.html` for a meta exa
 - `template.html` - The cinematic HTML/CSS template with starfield and scrolling text
 - `assets/` - Audio files for the opening crawl (MP3, OGG, M4A, WAV, AAC supported)
 
-## Adding your own music
+## Audio
 
-Place audio files in the `assets/` directory:
+The skill comes with **two bundled soundtracks**:
+- `Starfall_Fanfare.mp3` (2.2 MB) - Epic orchestral fanfare
+- `song.ogg` (1.5 MB) - Classic Star Wars theme
+
+When you run `/star-wars-intro`, it uses these bundled files automatically.
+
+### Adding your own music
+
+To use custom audio, create an `assets/` directory in your repo root:
 
 ```bash
 # Add your audio file
+mkdir -p assets
 cp /path/to/your-music.mp3 assets/
 
-# Generate with specific audio
-node .claude/skills/star-wars-intro/render.mjs crawl.json output.html your-music.mp3
-
-# Or embed ALL audio files with an in-page selector
-node .claude/skills/star-wars-intro/render.mjs crawl.json output.html all
+# The skill will now use YOUR audio instead of bundled files
 ```
+
+**Priority:** User's `assets/` folder → Bundled skill audio → No audio
 
 **Single audio file:** Embeds one soundtrack (~3 MB per file)  
 **Multiple files with "all":** Embeds all soundtracks with a dropdown selector in the page (file size = sum of all audio files)
