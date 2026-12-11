@@ -70,6 +70,7 @@
     </article>
     </div>
   </main>
+  <audio id="audio" src="{{AUDIO_SRC}}" preload="auto"></audio>
   <div class="controls" aria-label="Animation controls">
     <button id="enable-motion" type="button" aria-pressed="false">Play animation</button>
     <button id="music" type="button" aria-pressed="false">Start music</button>
@@ -84,8 +85,10 @@
     const motion = document.querySelector('#enable-motion');
     const music = document.querySelector('#music');
     const audioStatus = document.querySelector('#audio-status');
+    const audioElement = document.querySelector('#audio');
 
-    let audio, timer, beat = 0, nextBeat = 0, musicStart = 0, musicEnd = 0;
+    let isPlaying = false;
+    let fadeOutTimer = null;
 
     motion.addEventListener('click', () => {
       const enabled = document.body.classList.toggle('motion-enabled');
@@ -96,81 +99,80 @@
       pause.setAttribute('aria-pressed', 'false');
     });
 
-    function playNote(frequency, start, duration, volume, type) {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = type;
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(volume, start + 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(gain).connect(audio.destination);
-      oscillator.start(start);
-      oscillator.stop(start + duration);
-    }
-
-    function scheduleMusic() {
-      const roots = [110, 82.41, 87.31, 98];
-      const melody = [1, 1.5, 2, 1.5, 1.25, 1.5, 2.5, 2];
-      // Never schedule past the end of the crawl: the score is capped at DURATION.
-      while (nextBeat < audio.currentTime + 1 && nextBeat < musicEnd) {
-        const root = roots[Math.floor(beat / 8) % roots.length];
-        if (beat % 8 === 0) {
-          playNote(root, nextBeat, 4.5, 0.08, 'triangle');
-          playNote(root * 1.5, nextBeat, 4.5, 0.035, 'sine');
-        }
-        playNote(root * 2 * melody[beat % melody.length], nextBeat, 0.85, 0.035, 'sine');
-        nextBeat += 0.6;
-        beat++;
-      }
-    }
-
-    async function stopMusic() {
-      clearInterval(timer);
-      const playing = audio;
-      audio = null;
+    function stopMusic() {
+      if (fadeOutTimer) clearTimeout(fadeOutTimer);
+      audioElement.pause();
+      audioElement.currentTime = 0;
+      isPlaying = false;
       music.textContent = 'Start music';
       music.setAttribute('aria-pressed', 'false');
-      if (playing) await playing.close();
     }
 
-    async function startMusic() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) { audioStatus.textContent = 'Audio is not supported by this browser.'; return; }
-      audio = new AudioContext();
-      try { await audio.resume(); }
-      catch (error) {
-        audioStatus.textContent = 'Could not start audio: ' + error.message;
-        await audio.close(); audio = null; return;
+    function startMusic() {
+      if (!audioElement.src) {
+        audioStatus.textContent = 'No audio file available.';
+        return;
       }
       audioStatus.textContent = '';
-      beat = 0;
-      musicStart = audio.currentTime;
-      nextBeat = musicStart + 0.1;
-      musicEnd = musicStart + DURATION;
-      scheduleMusic();
-      timer = setInterval(() => {
-        scheduleMusic();
-        if (audio && audio.currentTime > musicEnd + 5) stopMusic();
-      }, 500);
-      music.textContent = 'Stop music';
-      music.setAttribute('aria-pressed', 'true');
+      audioElement.currentTime = 0;
+      audioElement.volume = 1.0;
+
+      const playPromise = audioElement.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          isPlaying = true;
+          music.textContent = 'Stop music';
+          music.setAttribute('aria-pressed', 'true');
+
+          // Schedule fade out and stop at DURATION seconds
+          if (fadeOutTimer) clearTimeout(fadeOutTimer);
+          fadeOutTimer = setTimeout(() => {
+            const fadeSteps = 20;
+            const fadeInterval = 50; // ms
+            let step = 0;
+            const fadeTimer = setInterval(() => {
+              step++;
+              audioElement.volume = Math.max(0, 1 - (step / fadeSteps));
+              if (step >= fadeSteps) {
+                clearInterval(fadeTimer);
+                stopMusic();
+              }
+            }, fadeInterval);
+          }, (DURATION - 1) * 1000);
+        }).catch((error) => {
+          audioStatus.textContent = 'Could not start audio: ' + error.message;
+          isPlaying = false;
+        });
+      }
     }
 
-    music.addEventListener('click', () => (audio ? stopMusic() : startMusic()));
+    music.addEventListener('click', () => {
+      if (isPlaying) stopMusic();
+      else startMusic();
+    });
 
     pause.addEventListener('click', () => {
       const paused = crawl.classList.toggle('paused');
       pause.textContent = paused ? 'Play' : 'Pause';
       pause.setAttribute('aria-pressed', String(paused));
+
+      // Pause/resume audio along with animation
+      if (paused && isPlaying) {
+        audioElement.pause();
+      } else if (!paused && isPlaying) {
+        audioElement.play();
+      }
     });
 
-    document.querySelector('#replay').addEventListener('click', async () => {
+    document.querySelector('#replay').addEventListener('click', () => {
       crawl.classList.remove('paused');
       pause.textContent = 'Pause';
       pause.setAttribute('aria-pressed', 'false');
       crawl.getAnimations().forEach(animation => { animation.currentTime = 0; animation.play(); });
-      if (audio) { await stopMusic(); await startMusic(); }
+
+      const wasPlaying = isPlaying;
+      if (isPlaying) stopMusic();
+      if (wasPlaying) startMusic();
     });
   </script>
 </body>

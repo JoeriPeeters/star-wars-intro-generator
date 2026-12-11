@@ -2,6 +2,8 @@
 // usage: node render.mjs <crawl.json> <out.html>
 // Validates the crawl against the 3-minute budget and renders the HTML page.
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
 const MAX_SECONDS = 180;
 const LEAD_SECONDS = 30; // time for the text to enter and leave the screen
@@ -36,12 +38,26 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">
 // Escape first, then turn **name** into <strong>, so text can never inject markup.
 const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
+// Embed the audio file as base64
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const repoRoot = join(scriptDir, "../../..");
+const audioPath = join(repoRoot, "assets/Starfall_Fanfare.mp3");
+let audioDataUri = "";
+try {
+  const audioBuffer = readFileSync(audioPath);
+  const base64Audio = audioBuffer.toString("base64");
+  audioDataUri = `data:audio/mpeg;base64,${base64Audio}`;
+} catch (err) {
+  console.warn(`Warning: Could not embed audio file (${err.message}). Music will be disabled.`);
+}
+
 const fill = {
   TITLE: esc(crawl.title),
   EYEBROW: esc(crawl.eyebrow),
   PARAGRAPHS: crawl.paragraphs.map((p) => `      <p>${inline(p.text)}</p>`).join("\n\n"),
   CLOSING: inline(crawl.closing),
   DURATION: String(duration),
+  AUDIO_SRC: audioDataUri,
 };
 const template = readFileSync(new URL("./template.html", import.meta.url), "utf8");
 writeFileSync(outFile, template.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));
