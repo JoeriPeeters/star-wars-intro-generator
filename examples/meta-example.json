@@ -1,0 +1,23 @@
+{
+  "eyebrow": "A story from the Star Wars Intro Generator",
+  "title": "The Crawl Awakens",
+  "paragraphs": [
+    {
+      "text": "In a galaxy of endless repositories, where code histories stretch across time like star systems in the void, there existed no way to honor the epic journeys of software. Developers toiled in silence, their victories and pivotal moments lost to git log scrollback. The need for a cinematic chronicle was clear.",
+      "commits": []
+    },
+    {
+      "text": "On this day, December 11th, 2026, the **Star Wars Intro Generator** materializes from the void. A **Claude Code skill** emerges, forged with ancient technologies: a 177-line **template.html** bearing starfield backgrounds and CSS perspective transforms, a 48-line **render.mjs** guardian that enforces the sacred 3-minute limit, and **SKILL.md** containing the wisdom to transform repository histories into opening crawls.",
+      "commits": ["179d03a"]
+    },
+    {
+      "text": "The generator speaks in the voice of the saga itself—epic, present tense, slightly tongue-in-cheek. It seeks turning points across git timelines: first commits, pivotal features, migrations, releases, bursts of activity. Each event verified, never fabricated. Real names, real dates, real heroism.",
+      "commits": []
+    },
+    {
+      "text": "With a 250-word budget and John Williams' music synchronized to scroll duration, the **Star Wars Intro Generator** stands ready to honor any codebase's journey. The rebels who refactor, the heroes who fix critical bugs at midnight, the architects who migrate entire systems—all will have their opening crawl.",
+      "commits": []
+    }
+  ],
+  "closing": "Every repository has a story. Now every story has an opening crawl."
+}

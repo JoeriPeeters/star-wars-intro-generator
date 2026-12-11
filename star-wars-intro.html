@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Crawl Awakens</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #030712; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; overflow: hidden;
+      background:
+        radial-gradient(1px 1px at 12% 18%, #d7ecff 98%, transparent),
+        radial-gradient(1px 1px at 38% 69%, #b7d8ff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 77% 37%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 91% 82%, #d7ecff 98%, transparent),
+        radial-gradient(ellipse at 50% 75%, #112944 0%, #050a17 48%, #02040b 100%);
+      background-size: 173px 199px, 241px 227px, 317px 283px, 137px 251px, auto;
+    }
+    .stage {
+      position: relative; height: 100vh; height: 100dvh; overflow: hidden;
+      perspective: 400px; perspective-origin: 50% 25%;
+      mask-image: linear-gradient(transparent 4%, black 28%, black 100%);
+    }
+    .crawl-plane { position: absolute; inset: 0; transform: rotateX(38deg); transform-origin: 50% 100%; transform-style: preserve-3d; }
+    .crawl {
+      position: absolute; top: 80%; left: 50%; width: min(85%, 900px);
+      color: #ffe28a; font-size: clamp(1.35rem, 3.2vw, 2.4rem); font-weight: 650;
+      line-height: 1.55; letter-spacing: 0.045em; overflow-wrap: anywhere;
+      animation: journey 161s linear both;
+    }
+    .crawl.paused { animation-play-state: paused; }
+    .motion-note, #enable-motion { display: none; }
+    .eyebrow { color: #9dc9e7; font-size: 0.52em; letter-spacing: 0.3em; text-transform: uppercase; text-align: center; }
+    h1 { margin: 0.5em 0 1.4em; font-size: 1.6em; line-height: 1.1; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+    p { margin: 0 0 1.4em; text-align: justify; }
+    .closing { margin-top: 2em; color: #b6dff2; text-align: center; }
+    @keyframes journey {
+      from { transform: translate(-50%, 0); }
+      to { transform: translate(-50%, calc(-100% - 100vh)); }
+    }
+    .controls { position: fixed; z-index: 1; right: 1rem; bottom: 1rem; display: flex; gap: 0.5rem; }
+    button {
+      padding: 0.65rem 0.85rem; border: 1px solid #7998ab; border-radius: 0.4rem;
+      background: #091829e8; color: #f0f7ff; font: inherit; cursor: pointer;
+    }
+    button:hover, button:focus-visible { background: #1b3853; outline: 2px solid #ffe28a; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      body:not(.motion-enabled) { overflow: auto; }
+      body:not(.motion-enabled) .stage { height: auto; min-height: 100vh; overflow: visible; perspective: none; mask-image: none; padding: 3rem 0 6rem; }
+      body:not(.motion-enabled) .crawl { position: static; margin: 0 auto; animation: none; transform: none; font-size: clamp(1.1rem, 3vw, 1.6rem); }
+      body:not(.motion-enabled) .crawl-plane { position: static; transform: none; }
+      body:not(.motion-enabled) .motion-note { display: block; margin: 0 auto 2rem; padding: 0 1rem; color: #b6dff2; text-align: center; }
+      body:not(.motion-enabled) #pause, body:not(.motion-enabled) #replay { display: none; }
+      #enable-motion { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="The Crawl Awakens">
+    <p class="motion-note">Animation is off because your device requests reduced motion. Select Play animation to enable it here.</p>
+    <div class="crawl-plane">
+    <article class="crawl" id="crawl">
+      <p class="eyebrow">A story from the Star Wars Intro Generator</p>
+      <h1>The Crawl Awakens</h1>
+
+      <p>In a galaxy of endless repositories, where code histories stretch across time like star systems in the void, there existed no way to honor the epic journeys of software. Developers toiled in silence, their victories and pivotal moments lost to git log scrollback. The need for a cinematic chronicle was clear.</p>
+
+      <p>On this day, December 11th, 2026, the <strong>Star Wars Intro Generator</strong> materializes from the void. A <strong>Claude Code skill</strong> emerges, forged with ancient technologies: a 177-line <strong>template.html</strong> bearing starfield backgrounds and CSS perspective transforms, a 48-line <strong>render.mjs</strong> guardian that enforces the sacred 3-minute limit, and <strong>SKILL.md</strong> containing the wisdom to transform repository histories into opening crawls.</p>
+
+      <p>The generator speaks in the voice of the saga itself—epic, present tense, slightly tongue-in-cheek. It seeks turning points across git timelines: first commits, pivotal features, migrations, releases, bursts of activity. Each event verified, never fabricated. Real names, real dates, real heroism.</p>
+
+      <p>With a 250-word budget and John Williams&#39; music synchronized to scroll duration, the <strong>Star Wars Intro Generator</strong> stands ready to honor any codebase&#39;s journey. The rebels who refactor, the heroes who fix critical bugs at midnight, the architects who migrate entire systems—all will have their opening crawl.</p>
+
+      <p class="closing">Every repository has a story. Now every story has an opening crawl.</p>
+    </article>
+    </div>
+  </main>
+  <div class="controls" aria-label="Animation controls">
+    <button id="enable-motion" type="button" aria-pressed="false">Play animation</button>
+    <button id="music" type="button" aria-pressed="false">Start music</button>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+    <button id="replay" type="button">Replay</button>
+  </div>
+  <p id="audio-status" role="status" style="position: fixed; left: 1rem; bottom: 1rem; color: white;"></p>
+  <script>
+    const DURATION = 161; // seconds; generated crawl is capped at 180
+    const crawl = document.querySelector('#crawl');
+    const pause = document.querySelector('#pause');
+    const motion = document.querySelector('#enable-motion');
+    const music = document.querySelector('#music');
+    const audioStatus = document.querySelector('#audio-status');
+
+    let audio, timer, beat = 0, nextBeat = 0, musicStart = 0, musicEnd = 0;
+
+    motion.addEventListener('click', () => {
+      const enabled = document.body.classList.toggle('motion-enabled');
+      motion.textContent = enabled ? 'Use reduced motion' : 'Play animation';
+      motion.setAttribute('aria-pressed', String(enabled));
+      crawl.classList.remove('paused');
+      pause.textContent = 'Pause';
+      pause.setAttribute('aria-pressed', 'false');
+    });
+
+    function playNote(frequency, start, duration, volume, type) {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    }
+
+    function scheduleMusic() {
+      const roots = [110, 82.41, 87.31, 98];
+      const melody = [1, 1.5, 2, 1.5, 1.25, 1.5, 2.5, 2];
+      // Never schedule past the end of the crawl: the score is capped at DURATION.
+      while (nextBeat < audio.currentTime + 1 && nextBeat < musicEnd) {
+        const root = roots[Math.floor(beat / 8) % roots.length];
+        if (beat % 8 === 0) {
+          playNote(root, nextBeat, 4.5, 0.08, 'triangle');
+          playNote(root * 1.5, nextBeat, 4.5, 0.035, 'sine');
+        }
+        playNote(root * 2 * melody[beat % melody.length], nextBeat, 0.85, 0.035, 'sine');
+        nextBeat += 0.6;
+        beat++;
+      }
+    }
+
+    async function stopMusic() {
+      clearInterval(timer);
+      const playing = audio;
+      audio = null;
+      music.textContent = 'Start music';
+      music.setAttribute('aria-pressed', 'false');
+      if (playing) await playing.close();
+    }
+
+    async function startMusic() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) { audioStatus.textContent = 'Audio is not supported by this browser.'; return; }
+      audio = new AudioContext();
+      try { await audio.resume(); }
+      catch (error) {
+        audioStatus.textContent = 'Could not start audio: ' + error.message;
+        await audio.close(); audio = null; return;
+      }
+      audioStatus.textContent = '';
+      beat = 0;
+      musicStart = audio.currentTime;
+      nextBeat = musicStart + 0.1;
+      musicEnd = musicStart + DURATION;
+      scheduleMusic();
+      timer = setInterval(() => {
+        scheduleMusic();
+        if (audio && audio.currentTime > musicEnd + 5) stopMusic();
+      }, 500);
+      music.textContent = 'Stop music';
+      music.setAttribute('aria-pressed', 'true');
+    }
+
+    music.addEventListener('click', () => (audio ? stopMusic() : startMusic()));
+
+    pause.addEventListener('click', () => {
+      const paused = crawl.classList.toggle('paused');
+      pause.textContent = paused ? 'Play' : 'Pause';
+      pause.setAttribute('aria-pressed', String(paused));
+    });
+
+    document.querySelector('#replay').addEventListener('click', async () => {
+      crawl.classList.remove('paused');
+      pause.textContent = 'Pause';
+      pause.setAttribute('aria-pressed', 'false');
+      crawl.getAnimations().forEach(animation => { animation.currentTime = 0; animation.play(); });
+      if (audio) { await stopMusic(); await startMusic(); }
+    });
+  </script>
+</body>
+</html>
