@@ -25,7 +25,7 @@ The skill will:
 
 ## Example
 
-See `examples/meta-example.json` and `examples/meta-example.html` for a meta example - the opening crawl about this repository itself!
+See `examples/meta-example.json` and `examples/meta-example.html` for a meta example - the opening crawl about this repository itself! The HTML includes both bundled soundtracks with an in-page selector demonstrating the multi-audio feature.
 
 ## How it works
 
